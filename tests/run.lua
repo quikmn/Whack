@@ -98,7 +98,7 @@ step("Blizzard's damage numbers: off while Whack shows outgoing hits, back when 
 	local C = MOCK.cvars
 	MOCK.Fire("PLAYER_LOGIN")
 	eq(C.floatingCombatTextCombatDamage, "0", "hidden at login")
-	eq(ns.db.savedFCT, "1", "the player's value kept")
+	eq(ns.db.savedFCT and ns.db.savedFCT.floatingCombatTextCombatDamage, "1", "the player's value kept")
 	-- logout puts it back (Whack might be disabled next time); the next login hides it again
 	MOCK.Fire("PLAYER_LOGOUT")
 	eq(C.floatingCombatTextCombatDamage, "1", "back at logout")

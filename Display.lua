@@ -247,6 +247,8 @@ function D:Spawn(key, spec)
 		local ok, plate = pcall(C_NamePlate.GetNamePlateForUnit, "target")
 		if ok and plate and plate.IsShown and plate:IsShown() then t.anchor = plate end
 	end
+	-- over a nameplate the text must draw above it (nameplate addons raise their plates)
+	t:SetFrameStrata(t.anchor and "TOOLTIP" or "HIGH")
 	t.rise = spec.rise and true or nil
 
 	a.spawned = a.spawned + 1
@@ -362,8 +364,10 @@ function D:Place(a, c, t, now)
 			y = 10 + age * 55
 			alpha = Fade(p, 0.55)
 		else
-			x = t.side * (18 + age * 55)
-			y = 330 * age - 450 * age * age
+			-- up and to the side, then back down onto where it started (never down into the nameplate)
+			local q = math.min(1, age / t.dur)
+			x = t.side * (14 + q * 60)
+			y = 20 + 260 * q * (1 - q) * 1.0
 			scale = 1 + 0.25 * (1 - math.min(1, age / 0.1))
 			alpha = Fade(p, 0.55)
 		end
@@ -396,7 +400,7 @@ function D:Place(a, c, t, now)
 	t:SetScale(scale)
 	t:ClearAllPoints()
 	if t.anchor and t.anchor:IsShown() then
-		t:SetPoint("CENTER", t.anchor, "TOP", x / scale, (y + 16) / scale)
+		t:SetPoint("BOTTOM", t.anchor, "TOP", x / scale, (y + 12) / scale)
 	else
 		t:SetPoint("CENTER", a, "CENTER", x / scale, y / scale)
 	end

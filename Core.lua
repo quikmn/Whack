@@ -127,6 +127,9 @@ end)
 -- switches them off again.
 ------------------------------------------------------------------------
 local FCT = "floatingCombatTextCombatDamage"
+-- newer clients renamed them with "_v2"; set whichever this client has. Heals too in Ragnarok style.
+local DAMAGE = { FCT, FCT .. "_v2" }
+local HEALING = { "floatingCombatTextCombatHealing", "floatingCombatTextCombatHealing_v2" }
 local function getCVar(k)
 	local f = (C_CVar and C_CVar.GetCVar) or GetCVar
 	if not f then return nil end
@@ -140,26 +143,39 @@ local function setCVar(k, v)
 end
 ns.FCT_CVAR = FCT
 
--- leaving: logging out (put the player's value back, remember to hide again next login).
+-- leaving: logging out (put the player's values back, remember to hide again next login).
 function ns.ApplyBlizzardDamage(leaving)
 	local db = ns.db
 	if not db then return end
+	if type(db.savedFCT) == "string" then db.savedFCT = { [FCT] = db.savedFCT } end -- older Whack kept one value
+	local saved = db.savedFCT
 	if leaving then
-		if db.savedFCT ~= nil then setCVar(FCT, db.savedFCT) end
+		for k, v in pairs(saved or {}) do setCVar(k, v) end
 		return
 	end
 	if InCombatLockdown and InCombatLockdown() then ns.fctPending = true return end
 	ns.fctPending = nil
-	local want = db.hideBlizzardDamage and db.areas.outgoing.enabled
-	local now = getCVar(FCT)
-	if want then
-		if now == nil then return end -- this client has no such setting
-		if db.savedFCT == nil then db.savedFCT = now end
-		if now ~= "0" then setCVar(FCT, "0") end
-	elseif db.savedFCT ~= nil then
-		setCVar(FCT, db.savedFCT)
-		db.savedFCT = nil
+	local hide = {}
+	if db.hideBlizzardDamage and db.areas.outgoing.enabled then
+		for _, k in ipairs(DAMAGE) do hide[k] = true end
+		if db.ragnarok then for _, k in ipairs(HEALING) do hide[k] = true end end
 	end
+	for _, list in ipairs({ DAMAGE, HEALING }) do
+		for _, k in ipairs(list) do
+			local now = getCVar(k)
+			if now ~= nil then
+				if hide[k] then
+					db.savedFCT = db.savedFCT or {}
+					if db.savedFCT[k] == nil then db.savedFCT[k] = now end
+					if now ~= "0" then setCVar(k, "0") end
+				elseif db.savedFCT and db.savedFCT[k] ~= nil then
+					setCVar(k, db.savedFCT[k])
+					db.savedFCT[k] = nil
+				end
+			end
+		end
+	end
+	if db.savedFCT and next(db.savedFCT) == nil then db.savedFCT = nil end
 end
 
 -- Feedback link (opens in Whack's own small window; see EverlookUI.LinkWindow).
