@@ -16,7 +16,7 @@ ns.Combat = C
 local MAINHAND, OFFHAND, RANGED = 16, 17, 18
 local SWING_WINDOW = 0.45   -- a swing and its hit report land within this
 local CAST_WINDOW = 2.2     -- a cast and its hit (incl. travel time)
-local DEFER = 0.05          -- wait this long so same-frame events are all seen
+local DEFER = 0             -- the next frame: every event of this frame is seen, with no delay you can feel
 local WAND_SPELLS = { [5019] = true, [75] = true } -- Shoot (wand), Auto Shot
 
 local SCHOOL = {

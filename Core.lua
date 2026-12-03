@@ -107,6 +107,12 @@ boot:SetScript("OnEvent", function(self, event, name)
 	local n, pr = ns.db.areas.notify, ns.db.procs
 	if n.x == 0 and n.y == 210 and pr.x == 0 and pr.y == 250 then n.y = ns.DEFAULTS.areas.notify.y end
 	ns.db.locked = true -- always start locked
+	-- Ragnarok style's first sizes (0.6.0) were too small: never changed, they grow
+	if ns.db.ragnarok then
+		local o, i = ns.db.areas.outgoing, ns.db.areas.incoming
+		if o.fontSize == 26 then o.fontSize = 34 end
+		if i.fontSize == 22 then i.fontSize = 28 end
+	end
 	ns.Display:Init()
 	ns.Combat:Init()
 	ns.Procs:Init()

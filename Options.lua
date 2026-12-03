@@ -69,9 +69,9 @@ app:Setting({
 local RO_FIELDS = { "style", "anchor", "showIcon", "font", "fontSize", "critScale", "outline", "shadow", "critBang",
 	"duration", "colorSchool", "x", "y" }
 local RO = {
-	outgoing = { style = "ro", anchor = "target", showIcon = false, font = "friz", fontSize = 26, critScale = 1.5,
+	outgoing = { style = "ro", anchor = "target", showIcon = false, font = "friz", fontSize = 34, critScale = 1.5,
 		outline = "THICKOUTLINE", shadow = true, critBang = false, duration = 1.1, colorSchool = true },
-	incoming = { style = "ro", anchor = "area", showIcon = false, font = "friz", fontSize = 22, critScale = 1.4,
+	incoming = { style = "ro", anchor = "area", showIcon = false, font = "friz", fontSize = 28, critScale = 1.4,
 		outline = "THICKOUTLINE", shadow = true, duration = 1.1, x = 0, y = 40 },
 }
 function ns.SetRagnarok(on)

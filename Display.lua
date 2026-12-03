@@ -357,7 +357,7 @@ function D:Place(a, c, t, now)
 		if t.crit then
 			x = t.jx * 0.15
 			y = 14 + age * 22
-			scale = 1 + 0.7 * (1 - math.min(1, age / 0.12))
+			scale = 1 + 0.9 * (1 - math.min(1, age / 0.1))
 			if t.burst then t.burst:SetAlpha(math.max(0, 1 - math.max(0, age - 0.35) / 0.4)) end
 			alpha = Fade(p, 0.6)
 		elseif t.rise then
@@ -368,7 +368,7 @@ function D:Place(a, c, t, now)
 			local q = math.min(1, age / t.dur)
 			x = t.side * (14 + q * 60)
 			y = 20 + 260 * q * (1 - q) * 1.0
-			scale = 1 + 0.25 * (1 - math.min(1, age / 0.1))
+			scale = 1 + 0.6 * (1 - math.min(1, age / 0.08)) -- a hard pop the moment it lands
 			alpha = Fade(p, 0.55)
 		end
 	else -- burst
