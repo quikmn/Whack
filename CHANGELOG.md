@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- Ragnarok style (`/whack ro`, or the switch in the settings): numbers like in Ragnarok Online. No icons anywhere, your hits jump up from your target and fall, crits pop big on a fiery starburst, heals rise in green, and the game's own numbers are hidden. Weapon procs like Fiery Weapon still go boom, just the words. Turn it off and everything is back the way you had it.
+- Hit sounds: a smack on every hit you land and a crunch on crits, 20 slightly different versions of each so it never sounds the same twice in a row. On with Ragnarok style, or on its own in the settings.
+- New area setting "Where the numbers show": where you put it, or over your target (needs nameplates on).
+
 ## v0.5.4 (2026-11-27)
 - Whichever window you click now comes to the front.
 

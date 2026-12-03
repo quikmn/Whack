@@ -11,6 +11,7 @@ Libs\EverlookUI\EverlookUI.lua
 Core.lua
 Display.lua
 Combat.lua
+Sound.lua
 ProcData.lua
 Procs.lua
 Notify.lua

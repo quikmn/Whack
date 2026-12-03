@@ -194,6 +194,7 @@ function C:Outgoing(hit, src)
 	local flag = hit.flag
 	local crit = flag == "CRITICAL"
 	local spec = { crit = crit, icon = src and src.icon }
+	if hit.action == "WOUND" and src and ns.Sound then ns.Sound:Hit(crit, src) end
 	if src and src.proc and ns.db.procs.scroll then
 		ProcSpec(c, hit, spec, src.proc)
 		ns.Display:Spawn("outgoing", spec)
@@ -249,6 +250,7 @@ function C:Incoming(action, flag, amount, school)
 		spec.amount = amount
 		spec.fmt = "+%s"
 		spec.color = c.healColor or HEAL
+		spec.rise = true
 	elseif MISS[action] then
 		if not c.showMisses then return end
 		spec.text = MISS[action]

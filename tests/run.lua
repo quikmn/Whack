@@ -1170,6 +1170,43 @@ step("no setting description is cut off mid-word", function()
 	ns.app:Close()
 end)
 
+step("ragnarok style: one switch, no icons, sounds, and back again", function()
+	MOCK.tickers = {}
+	advance(5)
+	clear()
+	local o = ns.db.areas.outgoing
+	o.style, o.showIcon, o.fontSize = "arc", true, 19
+	ns.db.hitSounds, ns.db.hideBlizzardDamage = false, false
+	ns.app:HandleSlash("ro on")
+	check(ns.db.ragnarok, "ragnarok not on")
+	eq(o.style, "ro", "outgoing style")
+	eq(o.anchor, "target", "outgoing anchor")
+	check(not o.showIcon, "icons still on")
+	check(ns.db.hitSounds and ns.db.hideBlizzardDamage, "sounds / blizzard numbers")
+	MOCK.RunTimers()
+	-- a melee hit: a hit sound; a crit: a crit sound with the starburst
+	wipe(sounds)
+	advance(1)
+	MOCK.Fire("PLAYER_SWING", 2.0, 0)
+	MOCK.Fire("UNIT_COMBAT", "target", "WOUND", "", S(50), 1)
+	MOCK.RunTimers()
+	advance(1)
+	MOCK.Fire("PLAYER_SWING", 2.0, 0)
+	MOCK.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", S(120), 1)
+	MOCK.RunTimers()
+	eq(#sounds, 2, "sounds played (" .. table.concat((function() local r = {} for i, s in ipairs(sounds) do r[i] = tostring(s) end return r end)(), ", ") .. ")")
+	check(tostring(sounds[1]):find("hit%d%d") and tostring(sounds[2]):find("crit%d%d"), "hit then crit: " .. tostring(sounds[1]) .. " " .. tostring(sounds[2]))
+	for _ = 1, 30 do frame() end
+	-- off: everything back as it was
+	ns.app:HandleSlash("ro off")
+	check(not ns.db.ragnarok, "still on")
+	eq(o.style, "arc", "style back")
+	check(o.showIcon, "icons back")
+	eq(o.fontSize, 19, "font size back")
+	check(not ns.db.hitSounds and not ns.db.hideBlizzardDamage, "sounds and blizzard numbers back")
+	MOCK.RunTimers()
+end)
+
 step("no Lua errors reported", function()
 	check(#MOCK.errors == 0, table.concat(MOCK.errors, "\n"))
 end)

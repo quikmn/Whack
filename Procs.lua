@@ -327,6 +327,12 @@ local function Arrange(ct, size)
 	ct.text:ClearAllPoints()
 	ct.icon:ClearAllPoints()
 	local w = ct.text:GetStringWidth() or 0
+	if ns.db.ragnarok then -- Ragnarok style: never an icon, just the words
+		ct.icon:Hide()
+		ct.text:SetPoint("CENTER", ct, "CENTER")
+		return
+	end
+	ct.icon:Show()
 	local iw, gap = size * 1.5, size * 0.3
 	local total = iw + gap + w
 	ct.icon:SetPoint("LEFT", ct, "CENTER", -total / 2, 0)

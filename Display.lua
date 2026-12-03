@@ -118,7 +118,8 @@ end
 ------------------------------------------------------------------------
 local function Release(a, i)
 	local t = table.remove(a.active, i)
-	t.mergeKey, t.entry, t.pulse, t.blink = nil, nil, nil, nil
+	t.mergeKey, t.entry, t.pulse, t.blink, t.anchor, t.rise = nil, nil, nil, nil, nil, nil
+	if t.burst then t.burst:Hide() end
 	if t.glow then t.glow:Hide() end
 	t:Hide()
 	t:ClearAllPoints()
@@ -140,6 +141,11 @@ local function Acquire(a)
 		t.text:SetWordWrap(false)
 		t.icon = t:CreateTexture(nil, "OVERLAY")
 		t.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+		-- Ragnarok style: the starburst behind a critical hit (our own texture, Media\crit-burst.png)
+		t.burst = t:CreateTexture(nil, "ARTWORK")
+		t.burst:SetTexture("Interface\\AddOns\\Whack\\Media\\crit-burst.png")
+		t.burst:SetPoint("CENTER", t.text, "CENTER")
+		t.burst:Hide()
 	end
 	t:Show()
 	return t
@@ -229,6 +235,19 @@ function D:Spawn(key, spec)
 		t.glow:SetVertexColor(col[1], col[2], col[3], 1)
 		t.glow:Show()
 	end
+
+	-- Ragnarok style: crits get the starburst; the text pops from your target's nameplate when the area is set to it
+	local ro = c.style == "ro"
+	t.burst:SetShown(ro and spec.crit and true or false)
+	if ro and spec.crit then
+		t.burst:SetSize(size * 2.9, size * 2.9)
+		t.burst:SetAlpha(1)
+	end
+	if c.anchor == "target" and C_NamePlate and C_NamePlate.GetNamePlateForUnit then
+		local ok, plate = pcall(C_NamePlate.GetNamePlateForUnit, "target")
+		if ok and plate and plate.IsShown and plate:IsShown() then t.anchor = plate end
+	end
+	t.rise = spec.rise and true or nil
 
 	a.spawned = a.spawned + 1
 	t.born = GetTime()
@@ -329,6 +348,25 @@ function D:Place(a, c, t, now)
 		t.slotY = t.slotY and (t.slotY + (target - t.slotY) * math.min(1, (now - (t.last or now)) * 14)) or target
 		y = sign * (-half + t.lineH / 2 + t.slotY)
 		alpha = Fade(p, 0.75)
+	elseif c.style == "ro" then
+		-- Ragnarok: a hit jumps up and to one side, then falls; a crit pops big in place over its starburst and drifts
+		-- up; a heal rises straight up
+		x = 0
+		if t.crit then
+			x = t.jx * 0.15
+			y = 14 + age * 22
+			scale = 1 + 0.7 * (1 - math.min(1, age / 0.12))
+			if t.burst then t.burst:SetAlpha(math.max(0, 1 - math.max(0, age - 0.35) / 0.4)) end
+			alpha = Fade(p, 0.6)
+		elseif t.rise then
+			y = 10 + age * 55
+			alpha = Fade(p, 0.55)
+		else
+			x = t.side * (18 + age * 55)
+			y = 330 * age - 450 * age * age
+			scale = 1 + 0.25 * (1 - math.min(1, age / 0.1))
+			alpha = Fade(p, 0.55)
+		end
 	else -- burst
 		x = (c.align == "center" and 0 or baseX) + t.jx
 		y = t.jy + age * 12
@@ -338,7 +376,7 @@ function D:Place(a, c, t, now)
 	end
 	t.last = now
 
-	if t.crit and c.style ~= "burst" then
+	if t.crit and c.style ~= "burst" and c.style ~= "ro" then
 		scale = scale * (1 + 0.45 * (1 - math.min(1, age / 0.15)))
 	end
 	if t.pulse then
@@ -357,7 +395,11 @@ function D:Place(a, c, t, now)
 	end
 	t:SetScale(scale)
 	t:ClearAllPoints()
-	t:SetPoint("CENTER", a, "CENTER", x / scale, y / scale)
+	if t.anchor and t.anchor:IsShown() then
+		t:SetPoint("CENTER", t.anchor, "TOP", x / scale, (y + 16) / scale)
+	else
+		t:SetPoint("CENTER", a, "CENTER", x / scale, y / scale)
+	end
 	t:SetAlpha(alpha)
 	return true
 end

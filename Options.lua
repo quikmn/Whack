@@ -10,7 +10,9 @@ local STYLES = {
 	{ value = "arc",     text = "Arc - fountain out to the sides" },
 	{ value = "cascade", text = "Cascade - new line pushes the others" },
 	{ value = "burst",   text = "Burst - pop up in place" },
+	{ value = "ro",      text = "Ragnarok - jump up and fall, crits pop on a starburst" },
 }
+local ANCHORS = { { value = "area", text = "Where I put it (drag it)" }, { value = "target", text = "Over my target" } }
 local DIRECTIONS = { { value = "up", text = "Upwards" }, { value = "down", text = "Downwards" } }
 local ALIGNS = { { value = "left", text = "Left" }, { value = "center", text = "Center" }, { value = "right", text = "Right" } }
 local OUTLINES = { { value = "", text = "None" }, { value = "OUTLINE", text = "Outline" }, { value = "THICKOUTLINE", text = "Thick outline" } }
@@ -62,6 +64,61 @@ app:Setting({
 	desc = "While Whack shows your outgoing hits, the game's damage numbers over your target are switched off. "
 		.. "Turning this (or Whack's outgoing area) off, and every logout, puts back what you had.",
 })
+-- Ragnarok style in one click: no icons, numbers popping over your target, starburst crits, hit sounds. Turning it off
+-- puts back what the areas had before.
+local RO_FIELDS = { "style", "anchor", "showIcon", "font", "fontSize", "critScale", "outline", "shadow", "critBang",
+	"duration", "colorSchool", "x", "y" }
+local RO = {
+	outgoing = { style = "ro", anchor = "target", showIcon = false, font = "friz", fontSize = 26, critScale = 1.5,
+		outline = "THICKOUTLINE", shadow = true, critBang = false, duration = 1.1, colorSchool = true },
+	incoming = { style = "ro", anchor = "area", showIcon = false, font = "friz", fontSize = 22, critScale = 1.4,
+		outline = "THICKOUTLINE", shadow = true, duration = 1.1, x = 0, y = 40 },
+}
+function ns.SetRagnarok(on)
+	local db = ns.db
+	if on == (db.ragnarok and true or false) then return end
+	if on then
+		db.roSaved = { hitSounds = db.hitSounds, hideBlizzardDamage = db.hideBlizzardDamage }
+		for key, over in pairs(RO) do
+			local area, saved = db.areas[key], {}
+			for _, f in ipairs(RO_FIELDS) do saved[f] = area[f] end
+			db.roSaved[key] = saved
+			for f, v in pairs(over) do area[f] = v end
+		end
+		db.hitSounds, db.hideBlizzardDamage = true, true
+	else
+		local saved = db.roSaved or {}
+		for key in pairs(RO) do
+			for f, v in pairs(saved[key] or {}) do db.areas[key][f] = v end
+			if db.areas[key].style == "ro" then db.areas[key].style = "scroll" end
+			db.areas[key].anchor = db.areas[key].anchor or "area"
+		end
+		if saved.hitSounds ~= nil then db.hitSounds = saved.hitSounds end
+		if saved.hideBlizzardDamage ~= nil then db.hideBlizzardDamage = saved.hideBlizzardDamage end
+		db.roSaved = nil
+	end
+	db.ragnarok = on and true or false
+	ns.Display:LayoutAll()
+	ns.ApplyBlizzardDamage()
+	if ns.Procs and ns.Procs.Layout then ns.Procs:Layout() end
+end
+app:Setting({
+	key = "ragnarok", type = "bool", label = "Ragnarok style",
+	keywords = { "ro", "ragnarok", "icons", "no icons", "pop", "bounce", "crit", "starburst", "style", "look" },
+	get = function() return ns.db.ragnarok end, default = false,
+	set = function(v) ns.SetRagnarok(v) end,
+	desc = "Numbers like in Ragnarok Online: no icons, hits jump up from your target and fall, crits pop big on a "
+		.. "starburst, heals rise in green, and every hit you land makes a sound. The game's own numbers are hidden. "
+		.. "Turn it off to get back what you had.",
+})
+app:Setting({
+	key = "hitsounds", type = "bool", label = "Hit sounds: a smack on your hits, a crunch on crits",
+	keywords = { "sound", "audio", "hit", "crit", "ragnarok", "smack" },
+	get = function() return ns.db.hitSounds end, default = ns.DEFAULTS.hitSounds,
+	set = function(v) ns.db.hitSounds = v; if v then ns.Sound:Test() end end,
+	desc = "20 slightly different versions of each, so it never sounds the same twice in a row. Want your own? Put "
+		.. "hit01.ogg to hit20.ogg and crit01.ogg to crit20.ogg in Interface\\AddOns\\Whack_Sounds.",
+})
 app:Setting({
 	key = "maxtexts", type = "number", label = "Most texts on screen per area", min = 10, max = 100,
 	keywords = { "limit", "max", "clutter", "spam" },
@@ -74,6 +131,7 @@ app:Setting({
 local AREA_OPTIONS = {
 	{ "enabled", "bool", "Show %s text" },
 	{ "style", "choice", "Style", { choices = STYLES, width = 300 } },
+	{ "anchor", "choice", "Where the numbers show", { choices = ANCHORS, width = 300, desc = "Over my target: they pop from your target's nameplate (nameplates on, V). Without a nameplate they show where you put the area." } },
 	{ "direction", "choice", "Direction", { choices = DIRECTIONS, width = 300, desc = "Which way scroll, arc and cascade texts travel. Burst ignores this." } },
 	{ "duration", "number", "Time on screen (seconds)", { min = 0.6, max = 5, step = 0.1, fmt = "%.1f" } },
 	{ "font", "choice", "Font", { choices = ns.FONTS, width = 300 } },
@@ -280,6 +338,13 @@ app:Reset("procs", "the weapon proc boom", ResetProcs)
 app:Command("debug", "debug procs", "for two minutes, a chat line for every hit on your target and what Whack made of it", function()
 	ns.Procs.debugUntil = (GetTime and GetTime() or 0) + 120
 	ns:Print("logging every hit on your target for two minutes: fight something with your weapon, then send a screenshot of the chat")
+end)
+app:Command("ro", "ro [on|off]", "Ragnarok style: no icons, popping numbers, starburst crits, hit sounds", function(rest)
+	local w = (rest or ""):lower():match("^%s*(%S*)")
+	local on = w == "on" or (w ~= "off" and not ns.db.ragnarok)
+	ns.SetRagnarok(on)
+	ns:Print(on and "Ragnarok style on. /whack test to see it, /whack ro off to go back." or "Ragnarok style off: back to what you had.")
+	if on then ns.Combat:Test() end
 end)
 app:Command("test", "test [proc]", "fake numbers in both areas (test proc: a fake weapon proc)", function(rest)
 	local w = (rest or ""):lower():match("^(%S*)")
