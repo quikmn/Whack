@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.6.2 (2026-12-03)
 - Hiding the game's own damage numbers also finds them under the other names newer game versions use.
 - `/whack fct`: lists the game's own floating text settings and whether each is on.
 
