@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.6.1 (2026-12-03)
 - Ragnarok style: numbers over your target always draw on top of its nameplate, and a hit lands back where it started instead of falling down through the nameplate.
 - The game's own damage numbers are hidden on newer game versions too, and in Ragnarok style its heal numbers as well.
 
