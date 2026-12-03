@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.6.3 (2026-12-03)
 - Hits show up the moment they land: no more small wait before the number and the sound.
 - Ragnarok style: bigger numbers, and each hit pops hard the instant it lands. If you already had it on, the numbers grow by themselves.
 
