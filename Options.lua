@@ -339,6 +339,26 @@ app:Command("debug", "debug procs", "for two minutes, a chat line for every hit 
 	ns.Procs.debugUntil = (GetTime and GetTime() or 0) + 120
 	ns:Print("logging every hit on your target for two minutes: fight something with your weapon, then send a screenshot of the chat")
 end)
+-- which of the game's floating text settings this client has, and what they are now (to find the one still on)
+app:Command("fct", "fct", "the game's own floating combat text settings and their values", function()
+	local found = {}
+	if C_Console and C_Console.GetAllCommands then
+		local ok, all = pcall(C_Console.GetAllCommands)
+		if ok and type(all) == "table" then
+			for _, c in ipairs(all) do
+				local n = type(c) == "table" and c.command
+				if type(n) == "string" and (n:lower():find("floatingcombattext") or n:lower():find("worldtext")) then found[#found + 1] = n end
+			end
+		end
+	end
+	if #found == 0 then local d, h = ns.FCT_NAMES(); for _, n in ipairs(d) do found[#found + 1] = n end; for _, n in ipairs(h) do found[#found + 1] = n end end
+	table.sort(found)
+	ns:Print("the game's floating text settings (0 = off):")
+	for _, n in ipairs(found) do
+		local v = ns.GetCVarValue(n)
+		if v ~= nil then print("  " .. n .. " = " .. v) end
+	end
+end)
 app:Command("ro", "ro [on|off]", "Ragnarok style: no icons, popping numbers, starburst crits, hit sounds", function(rest)
 	local w = (rest or ""):lower():match("^%s*(%S*)")
 	local on = w == "on" or (w ~= "off" and not ns.db.ragnarok)

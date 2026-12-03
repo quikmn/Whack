@@ -130,6 +130,29 @@ local FCT = "floatingCombatTextCombatDamage"
 -- newer clients renamed them with "_v2"; set whichever this client has. Heals too in Ragnarok style.
 local DAMAGE = { FCT, FCT .. "_v2" }
 local HEALING = { "floatingCombatTextCombatHealing", "floatingCombatTextCombatHealing_v2" }
+-- and whatever else this client calls them: every setting named floatingCombatTextCombatDamage* / *Healing*
+-- (not the ones that only tune how they look, like ...DirectionalScale)
+local function addFound()
+	if not (C_Console and C_Console.GetAllCommands) then return end
+	local ok, all = pcall(C_Console.GetAllCommands)
+	if not ok or type(all) ~= "table" then return end
+	local have = {}
+	for _, k in ipairs(DAMAGE) do have[k:lower()] = true end
+	for _, k in ipairs(HEALING) do have[k:lower()] = true end
+	for _, c in ipairs(all) do
+		local n = type(c) == "table" and c.command
+		if type(n) == "string" and not have[n:lower()] then
+			local l = n:lower()
+			local ok2 = not l:find("scale") and not l:find("direction") and not l:find("mode")
+			if ok2 and (l == "floatingcombattextcombatdamage_v3" or l:match("^floatingcombattextcombatdamage_v%d+$")) then
+				DAMAGE[#DAMAGE + 1] = n; have[l] = true
+			elseif ok2 and l:match("^floatingcombattextcombathealing_v%d+$") then
+				HEALING[#HEALING + 1] = n; have[l] = true
+			end
+		end
+	end
+end
+ns.FCT_NAMES = function() return DAMAGE, HEALING end
 local function getCVar(k)
 	local f = (C_CVar and C_CVar.GetCVar) or GetCVar
 	if not f then return nil end
@@ -142,6 +165,7 @@ local function setCVar(k, v)
 	if f then pcall(f, k, v) end
 end
 ns.FCT_CVAR = FCT
+ns.GetCVarValue = getCVar
 
 -- leaving: logging out (put the player's values back, remember to hide again next login).
 function ns.ApplyBlizzardDamage(leaving)
@@ -155,6 +179,7 @@ function ns.ApplyBlizzardDamage(leaving)
 	end
 	if InCombatLockdown and InCombatLockdown() then ns.fctPending = true return end
 	ns.fctPending = nil
+	if not ns.fctFound then ns.fctFound = true; pcall(addFound) end
 	local hide = {}
 	if db.hideBlizzardDamage and db.areas.outgoing.enabled then
 		for _, k in ipairs(DAMAGE) do hide[k] = true end
