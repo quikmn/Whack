@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Ragnarok style: crits are bigger and fatter, on a bigger starburst. If you never changed the crit size, it grows by itself.
+
 ## v0.6.4 (2026-12-04)
 - Your numbers now use the game's colours: swings white, spells, abilities and effects like Thorns yellow. Want fire orange and nature green back? Turn on "Colour by spell school" in settings. Hits on you keep their school colours.
 

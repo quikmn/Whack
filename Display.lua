@@ -120,6 +120,7 @@ local function Release(a, i)
 	local t = table.remove(a.active, i)
 	t.mergeKey, t.entry, t.pulse, t.blink, t.anchor, t.rise = nil, nil, nil, nil, nil, nil
 	if t.burst then t.burst:Hide() end
+	if t.fat then for _, f in ipairs(t.fat) do f:Hide() end end
 	if t.glow then t.glow:Hide() end
 	t:Hide()
 	t:ClearAllPoints()
@@ -146,6 +147,14 @@ local function Acquire(a)
 		t.burst:SetTexture("Interface\\AddOns\\Whack\\Media\\crit-burst.png")
 		t.burst:SetPoint("CENTER", t.text, "CENTER")
 		t.burst:Hide()
+		-- and copies of the crit's number a hair to each side, under it, so its strokes are fatter
+		t.fat = {}
+		for i = 1, 4 do
+			local f = t:CreateFontString(nil, "OVERLAY", nil, -1)
+			f:SetWordWrap(false)
+			f:Hide()
+			t.fat[i] = f
+		end
 	end
 	t:Show()
 	return t
@@ -240,8 +249,30 @@ function D:Spawn(key, spec)
 	local ro = c.style == "ro"
 	t.burst:SetShown(ro and spec.crit and true or false)
 	if ro and spec.crit then
-		t.burst:SetSize(size * 2.9, size * 2.9)
+		t.burst:SetSize(size * 3.1, size * 3.1)
 		t.burst:SetAlpha(1)
+	end
+	local fat = ro and spec.crit and (spec.amount ~= nil or spec.raw ~= nil or spec.text ~= nil)
+	local d = math.max(1, size * 0.035)
+	local OFF = { { d, 0 }, { -d, 0 }, { 0, d }, { 0, -d } }
+	for i, f in ipairs(t.fat) do
+		if fat then
+			if not f:SetFont(FontPath(c.font), size, c.outline or "") then f:SetFont(U.Font(), size, c.outline or "") end
+			f:SetTextColor(col[1], col[2], col[3], 1)
+			f:SetShadowOffset(0, 0)
+			if spec.amount ~= nil then
+				f:SetFormattedText(spec.fmt or "%s", FormatAmount(spec.amount, c.numberFormat))
+			elseif spec.raw ~= nil then
+				f:SetText(spec.raw)
+			else
+				f:SetText(spec.text or "")
+			end
+			f:ClearAllPoints()
+			f:SetPoint("CENTER", t.text, "CENTER", OFF[i][1], OFF[i][2])
+			f:Show()
+		else
+			f:Hide()
+		end
 	end
 	if c.anchor == "target" and C_NamePlate and C_NamePlate.GetNamePlateForUnit then
 		local ok, plate = pcall(C_NamePlate.GetNamePlateForUnit, "target")

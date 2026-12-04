@@ -118,6 +118,8 @@ boot:SetScript("OnEvent", function(self, event, name)
 		local o, i = ns.db.areas.outgoing, ns.db.areas.incoming
 		if o.fontSize == 26 then o.fontSize = 34 end
 		if i.fontSize == 22 then i.fontSize = 28 end
+		-- 0.6.5: crits bigger (1.5 -> 2), never changed by you
+		if o.critScale == 1.5 then o.critScale = 2.0 end
 	end
 	ns.Display:Init()
 	ns.Combat:Init()
