@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Your numbers now use the game's colours: swings white, spells, abilities and effects like Thorns yellow. Want fire orange and nature green back? Turn on "Colour by spell school" in settings. Hits on you keep their school colours.
+
 ## v0.6.3 (2026-12-03)
 - Hits show up the moment they land: no more small wait before the number and the sound.
 - Ragnarok style: bigger numbers, and each hit pops hard the instant it lands. If you already had it on, the numbers grow by themselves.

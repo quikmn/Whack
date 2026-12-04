@@ -41,7 +41,7 @@ local AREA = {
 	iconSide = "left",      -- left | right
 	duration = 1.8,
 	numberFormat = "short", -- short (12.3k) | full (12,345)
-	colorSchool = true,
+	colorSchool = false,    -- off: outgoing spells yellow as in the game; incoming hits keep school colours
 	showMisses = true,
 	showHeals = true,       -- incoming only
 	critBang = true,        -- outgoing crits get a "!"
@@ -56,7 +56,7 @@ local function Area(over)
 end
 
 ns.DEFAULTS = {
-	version = 1,
+	version = 2,
 	locked = true,
 	hideBlizzardDamage = true, -- the game's own damage numbers over your target, while Whack's outgoing area is on
 	ragnarok = false,       -- Ragnarok style: no icons, popping numbers over the target, crit starburst (Options.lua sets it up)
@@ -65,7 +65,7 @@ ns.DEFAULTS = {
 	maxActive = 40,         -- most texts on screen per area
 	areas = {
 		outgoing = Area({ x = 260, y = 40 }),
-		incoming = Area({ x = -260, y = 40, direction = "down", fontSize = 16, critScale = 1.35, color = { 1, 0.25, 0.25 } }),
+		incoming = Area({ x = -260, y = 40, direction = "down", fontSize = 16, critScale = 1.35, color = { 1, 0.25, 0.25 }, colorSchool = true }),
 		-- loot, skill-ups and the rest (Notify.lua): off until you turn it on; calmer and slower than the hits. Under
 		-- the weapon proc splash (y 250), between the two hit areas, so the boxes never overlap when unlocked
 		notify = Area({ enabled = false, x = 0, y = 130, width = 320, height = 150, fontSize = 15, duration = 3,
@@ -107,6 +107,12 @@ boot:SetScript("OnEvent", function(self, event, name)
 	local n, pr = ns.db.areas.notify, ns.db.procs
 	if n.x == 0 and n.y == 210 and pr.x == 0 and pr.y == 250 then n.y = ns.DEFAULTS.areas.notify.y end
 	ns.db.locked = true -- always start locked
+	-- 0.6.4: your spell damage is yellow as in the game, no longer green/orange by school (turn it back on in settings)
+	if (ns.db.version or 1) < 2 then
+		ns.db.areas.outgoing.colorSchool = false
+		if ns.db.roSaved and ns.db.roSaved.outgoing then ns.db.roSaved.outgoing.colorSchool = false end
+		ns.db.version = 2
+	end
 	-- Ragnarok style's first sizes (0.6.0) were too small: never changed, they grow
 	if ns.db.ragnarok then
 		local o, i = ns.db.areas.outgoing, ns.db.areas.incoming

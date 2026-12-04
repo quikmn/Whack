@@ -29,6 +29,7 @@ local SCHOOL = {
 	[64] = { 1.00, 0.55, 1.00 }, -- arcane
 }
 local WHITE = { 1, 1, 1 }
+local YELLOW = { 1, 0.82, 0 } -- the game's own colour for spell and ability damage
 local HURT = { 1, 0.25, 0.25 }
 local HEAL = { 0.35, 1, 0.45 }
 local GREY = { 0.7, 0.7, 0.7 }
@@ -201,7 +202,10 @@ function C:Outgoing(hit, src)
 		return
 	end
 	if hit.action == "WOUND" then
-		spec.color = SchoolColor(c, hit.school, c.color or WHITE)
+		-- as the game draws it: melee swings (and wand/bow shots) white, everything else yours (spells, abilities,
+		-- damage over time, Thorns) yellow; with "colour by school" on, a spell school's own colour
+		local plain = (src and (src.melee or src.wand)) or ((hit.school == 1 or hit.school == nil) and not src)
+		spec.color = plain and (c.color or WHITE) or SchoolColor(c, hit.school, YELLOW)
 		local amt = num(hit.amount)
 		local absorbed = amt == nil and flag == "ABSORB" and AbsorbedText(hit.amount, false)
 		if amt == 0 and PARTIAL[flag] then

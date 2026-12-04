@@ -70,7 +70,7 @@ local RO_FIELDS = { "style", "anchor", "showIcon", "font", "fontSize", "critScal
 	"duration", "colorSchool", "x", "y" }
 local RO = {
 	outgoing = { style = "ro", anchor = "target", showIcon = false, font = "friz", fontSize = 34, critScale = 1.5,
-		outline = "THICKOUTLINE", shadow = true, critBang = false, duration = 1.1, colorSchool = true },
+		outline = "THICKOUTLINE", shadow = true, critBang = false, duration = 1.1, colorSchool = false },
 	incoming = { style = "ro", anchor = "area", showIcon = false, font = "friz", fontSize = 28, critScale = 1.4,
 		outline = "THICKOUTLINE", shadow = true, duration = 1.1, x = 0, y = 40 },
 }
@@ -141,7 +141,7 @@ local AREA_OPTIONS = {
 	{ "shadow", "bool", "Drop shadow behind the text", { desc = "A soft shadow under the letters. With an outline as well the edges get heavier; turn it off for a cleaner, sharper look." } },
 	{ "align", "choice", "Alignment inside the area", { choices = ALIGNS, width = 300 } },
 	{ "numberFormat", "choice", "Numbers", { choices = NUMBERS, width = 300 } },
-	{ "colorSchool", "bool", "Colour by spell school (fire orange, shadow purple...)" },
+	{ "colorSchool", "bool", "Colour by spell school (fire orange, shadow purple...)", { desc = "Off: your spells and abilities are yellow and your swings white, as in the game's own numbers." } },
 	{ "color", "color", "Colour of plain hits", { desc = "Physical hits and anything without a school colour." } },
 	{ "showMisses", "bool", "Show misses, dodges, parries and resists" },
 	{ "critBang", "bool", "Add \"!\" to critical hits", { only = "outgoing" } },

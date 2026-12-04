@@ -1207,6 +1207,36 @@ step("ragnarok style: one switch, no icons, sounds, and back again", function()
 	MOCK.RunTimers()
 end)
 
+step("outgoing colours as the game: swings white, spells and Thorns yellow, school colours when asked", function()
+	MOCK.tickers = {}
+	advance(5)
+	clear()
+	local o = ns.db.areas.outgoing
+	check(o.colorSchool == false, "school colours should be off for outgoing")
+	check(ns.db.areas.incoming.colorSchool == true, "incoming keeps school colours")
+	local got
+	local spawn = ns.Display.Spawn
+	ns.Display.Spawn = function(self, area, spec) if area == "outgoing" then got = spec end return spawn(self, area, spec) end
+	local function hit(school, swing)
+		got = nil
+		advance(1)
+		if swing then MOCK.Fire("PLAYER_SWING", 2.0, 0) end
+		MOCK.Fire("UNIT_COMBAT", "target", "WOUND", "", S(6), school)
+		MOCK.RunTimers()
+		return got and got.color
+	end
+	local c = hit(1, true)
+	check(c and c[1] == 1 and c[2] == 1 and c[3] == 1, "melee swing should be white")
+	c = hit(8, false) -- Thorns: Nature, no swing or cast of yours
+	check(c and c[1] == 1 and c[2] == 0.82 and c[3] == 0, "Thorns should be yellow, got " .. tostring(c and table.concat(c, ",")))
+	o.colorSchool = true
+	c = hit(8, false)
+	check(c and c[2] == 1 and c[1] < 0.5, "with school colours Nature should be green")
+	o.colorSchool = false
+	ns.Display.Spawn = spawn
+	for _ = 1, 30 do frame() end
+end)
+
 step("no Lua errors reported", function()
 	check(#MOCK.errors == 0, table.concat(MOCK.errors, "\n"))
 end)
