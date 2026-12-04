@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.6.5 (2026-12-04)
 - Ragnarok style: crits are bigger and fatter, on a bigger starburst. If you never changed the crit size, it grows by itself.
 
 ## v0.6.4 (2026-12-04)
