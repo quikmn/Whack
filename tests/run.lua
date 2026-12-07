@@ -1209,6 +1209,21 @@ step("ragnarok style: one switch, no icons, sounds, and back again", function()
 	MOCK.RunTimers()
 end)
 
+step("how weapon procs show: one choice sets the switches, and reads back", function()
+	eq(ns.ProcShow(), "splash", "default")
+	ns.app:HandleSlash("proc.show off")
+	local c = ns.db.procs
+	check(not c.enabled and not c.glow and not c.sound and not c.scroll, "off sets everything off")
+	eq(ns.ProcShow(), "off", "reads off")
+	ns.app:HandleSlash("proc.show named")
+	check(not c.enabled and c.scroll and c.sound, "named: no splash, named hit, sound")
+	eq(ns.ProcShow(), "named", "reads named")
+	c.glow = true
+	eq(ns.ProcShow(), "custom", "own mix")
+	ns.app:HandleSlash("proc.show splash")
+	eq(ns.ProcShow(), "splash", "back")
+end)
+
 step("outgoing colours as the game: swings white, spells and Thorns yellow, school colours when asked", function()
 	MOCK.tickers = {}
 	advance(5)

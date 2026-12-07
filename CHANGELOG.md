@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Weapon procs: pick how they show in one place (settings, Weapon procs page): the big splash, a named hit like "Fiery Weapon 40" in your numbers, the same without sound, or off as a normal number. Also from chat: `/whack proc.show named` (or splash, quiet, off).
+
 ## v0.7.1 (2026-12-07)
 - Ragnarok crits: the red star is raised like a badge, the streaks of light glow gold and violet and are quicker, and at the end the number and its star drop and shrink away together instead of fading.
 

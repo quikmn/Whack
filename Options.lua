@@ -315,6 +315,38 @@ for _, o in ipairs(PROC_OPTIONS) do
 	app:Setting(def)
 end
 
+-- One choice for how procs show; it sets the switches below (which stay there for your own mix).
+local PROC_SHOWS = {
+	{ value = "splash", text = "Big splash: name mid-screen, glow and sound", set = { enabled = true, glow = true, sound = true, scroll = true, blink = true } },
+	{ value = "named",  text = "Named hit: \"Fiery Weapon 40\" in your numbers, with a sound", set = { enabled = false, glow = false, sound = true, scroll = true, blink = true } },
+	{ value = "quiet",  text = "Named hit, no sound or blinking", set = { enabled = false, glow = false, sound = false, scroll = true, blink = false } },
+	{ value = "off",    text = "Off: just a normal number", set = { enabled = false, glow = false, sound = false, scroll = false, blink = false } },
+	{ value = "custom", text = "Your own mix (the switches below)" },
+}
+function ns.ProcShow()
+	local c = ns.db.procs
+	for _, m in ipairs(PROC_SHOWS) do
+		if m.set then
+			local same = true
+			for k, v in pairs(m.set) do if (c[k] and true or false) ~= v then same = false end end
+			if same then return m.value end
+		end
+	end
+	return "custom"
+end
+app:Setting({
+	key = "proc.show", type = "choice", label = "How weapon procs show", width = 420, choices = PROC_SHOWS,
+	keywords = ProcWords({ "show", "how", "display", "off", "hide", "named", "quiet", "fiery weapon proc" }),
+	desc = "Fiery Weapon, Crusader and other weapon enchants when they go off.",
+	get = function() return ns.ProcShow() end, default = "splash",
+	set = function(v)
+		for _, m in ipairs(PROC_SHOWS) do
+			if m.value == v and m.set then for k, b in pairs(m.set) do ns.db.procs[k] = b end end
+		end
+	end,
+	after = function() ns.Procs:Layout() end,
+})
+
 local function ResetProcs()
 	ns.db.procs = ns.Util.CopyTable(ns.DEFAULTS.procs)
 	ns.Procs:Layout()
@@ -491,6 +523,8 @@ app:Section("procs", "Weapon procs", function(stack)
 			app:Refresh()
 		end },
 	})
+	W("proc.show")
+	UI.Header(stack, "Your own mix")
 	W("proc")
 	W("proc.sound")
 	W("proc.glow")
