@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.7.0 (2026-12-07)
 - Ragnarok style looks like the real thing: round, chunky numbers, and crits in yellow on a red star with streaks of light flying out.
 - Crits stand still and sharp instead of wobbling.
 - The new font can also be picked for any area under Font.
