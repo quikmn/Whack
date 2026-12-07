@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Ragnarok style moves like in the game: every hit lands big on your target and holds a moment, then shrinks into a small stack above it as the next one lands. No more jumping and falling. Crits keep their red star (now turned a little differently each time) and have more streaks of light.
+
 ## v0.7.2 (2026-12-07)
 - Weapon procs: pick how they show in one place (settings, Weapon procs page): the big splash, a named hit like "Fiery Weapon 40" in your numbers, the same without sound, or off as a normal number. Also from chat: `/whack proc.show named` (or splash, quiet, off).
 

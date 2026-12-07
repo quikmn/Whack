@@ -1209,6 +1209,27 @@ step("ragnarok style: one switch, no icons, sounds, and back again", function()
 	MOCK.RunTimers()
 end)
 
+step("ragnarok: a hit lands big, the next one pushes it up into the small stack", function()
+	clear()
+	local o = ns.db.areas.outgoing
+	local was = o.style
+	o.style, o.enabled = "ro", true
+	local D = ns.Display
+	local a = D:Spawn("outgoing", { amount = 100, crit = true })
+	advance(0.1); frame()
+	check(not a.smallAt, "first hit still big")
+	local b = D:Spawn("outgoing", { amount = 200 })
+	check(a.smallAt and a.rslot == 1, "first pushed into the stack")
+	check(not b.smallAt, "new hit big")
+	local c = D:Spawn("outgoing", { amount = 300 })
+	eq(a.rslot, 2, "first moves up a row")
+	eq(b.rslot, 1, "second under it")
+	advance(0.5); frame()
+	check(c.smallAt, "a hit goes small on its own after a moment")
+	o.style = was
+	clear()
+end)
+
 step("how weapon procs show: one choice sets the switches, and reads back", function()
 	eq(ns.ProcShow(), "splash", "default")
 	ns.app:HandleSlash("proc.show off")

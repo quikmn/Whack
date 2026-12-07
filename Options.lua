@@ -10,7 +10,7 @@ local STYLES = {
 	{ value = "arc",     text = "Arc - fountain out to the sides" },
 	{ value = "cascade", text = "Cascade - new line pushes the others" },
 	{ value = "burst",   text = "Burst - pop up in place" },
-	{ value = "ro",      text = "Ragnarok - jump up and fall, crits on a red star with streaks of light" },
+	{ value = "ro",      text = "Ragnarok - hits land big on the target and stack up, crits on a red star" },
 }
 local ANCHORS = { { value = "area", text = "Where I put it (drag it)" }, { value = "target", text = "Over my target" } }
 local DIRECTIONS = { { value = "up", text = "Upwards" }, { value = "down", text = "Downwards" } }

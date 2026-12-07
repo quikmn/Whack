@@ -153,8 +153,10 @@ local function Acquire(a)
 end
 
 -- Ragnarok crit: the light streaks that fly out from behind the number (made the first time a crit needs them)
-local STREAKS = 8
-local CRIT_END = 0.28 -- a Ragnarok crit's last moments: it drops and shrinks away
+local STREAKS = 10
+-- Ragnarok timing: how long a hit stays big on the target, how fast it shrinks into the stack above, how small it
+-- gets there, how long the streaks fly and how long it takes to shrink away at the end
+local RO_BIG, RO_SHRINK, RO_SMALL, RO_STREAK, RO_END = 0.4, 0.12, 0.5, 0.28, 0.15
 local function Streaks(t)
 	if t.streaks then return t.streaks end
 	t.streaks = {}
@@ -263,6 +265,7 @@ function D:Spawn(key, spec)
 		t.size = size
 		t.burst:SetSize(size * 2.6, size * 2.6)
 		t.burst:SetAlpha(1)
+		if t.burst.SetRotation then t.burst:SetRotation(math.random() * math.pi * 2) end
 		local base = math.random() * 360
 		for i, s in ipairs(Streaks(t)) do
 			s.angle = math.rad(base + (i - 1) * 360 / STREAKS + (math.random() - 0.5) * 24)
@@ -291,6 +294,17 @@ function D:Spawn(key, spec)
 	t.side = (a.spawned % 2 == 0) and 1 or -1
 	t.jx = (math.random() - 0.5) * c.width * 0.6
 	t.jy = (math.random() - 0.5) * c.height * 0.5
+	t.smallAt, t.smallFrom, t.rslot, t.ry = nil, nil, 0, nil
+	if c.style == "ro" and not t.rise then
+		-- a new hit pushes the ones before it up into the small stack
+		local now = GetTime()
+		for _, o in ipairs(a.active) do
+			if not o.rise then
+				o.rslot = (o.rslot or 0) + 1
+				if not o.smallAt then o.smallAt = now end
+			end
+		end
+	end
 	a.active[#a.active + 1] = t
 
 	self:MakeRoom(a, c)
@@ -379,49 +393,62 @@ function D:Place(a, c, t, now)
 		y = sign * (-half + t.lineH / 2 + t.slotY)
 		alpha = Fade(p, 0.75)
 	elseif c.style == "ro" then
-		-- Ragnarok: a hit jumps up and to one side, then falls; a crit stands still over its red star while the star
-		-- snaps open and the streaks fly out (only the textures move and grow: the number itself never scales or
-		-- slides, so it stays sharp); a heal rises straight up
+		-- Ragnarok, as in the game: every hit lands big on the target (a crit on its red star, with streaks of light
+		-- flying out) and holds there a moment. When the next hit lands, or after RO_BIG, it shrinks to half size
+		-- and moves up into the small stack above, newest at the bottom; at the end it shrinks away. A heal rises
+		-- straight up.
 		x = 0
-		if t.crit then
-			y = 16
-			local s = t.size or 30
-			local open = math.min(1, age / 0.07)
-			local b = s * 2.6 * (0.55 + 0.45 * open)
-			t.burst:SetSize(b, b)
-			t.burst:SetAlpha(1)
-			-- the end: number and star go together, dropping and shrinking away (scaling the text frame takes the
-			-- star with it); only the last moment fades
-			local left = t.dur - age
-			if left < CRIT_END then
-				local e = 1 - left / CRIT_END
-				scale = math.max(0.05, 1 - e * e)
-				y = y - 34 * e * e
-			end
-			if t.streaks then
-				local q = math.min(1, age / 0.22)
-				local out = 1 - (1 - q) * (1 - q) -- fast, then easing off
-				local len = s * 2.4
-				for _, st in ipairs(t.streaks) do
-					local r = s * (0.9 + 2.6 * out) * st.reach
-					st:ClearAllPoints()
-					st:SetSize(len, len)
-					st:SetPoint("CENTER", t.text, "CENTER", math.floor(r * math.cos(st.angle) + 0.5),
-						math.floor(r * math.sin(st.angle) + 0.5))
-					st:SetAlpha(q >= 1 and 0 or (age < 0.05 and age / 0.05 or 1 - q * q))
-				end
-			end
-			alpha = left < 0.06 and math.max(0, left / 0.06) or 1
-		elseif t.rise then
+		local fs = c.fontSize
+		local base = fs * 0.5
+		if t.rise then
 			y = 10 + age * 55
 			alpha = Fade(p, 0.55)
 		else
-			-- up and to the side, then back down onto where it started (never down into the nameplate)
-			local q = math.min(1, age / t.dur)
-			x = t.side * (14 + q * 60)
-			y = 20 + 260 * q * (1 - q) * 1.0
-			scale = 1 + 0.6 * (1 - math.min(1, age / 0.08)) -- a hard pop the moment it lands
-			alpha = Fade(p, 0.55)
+			if not t.smallAt and age >= RO_BIG then
+				t.smallAt, t.rslot = now, math.max(1, t.rslot or 0)
+			end
+			if not t.smallAt then
+				y = base + age * 18
+				scale = 1 + 0.25 * (1 - math.min(1, age / 0.06)) -- lands a touch bigger
+			else
+				local k = math.min(1, (now - t.smallAt) / RO_SHRINK)
+				local e = 1 - (1 - k) * (1 - k)
+				local from = t.smallFrom or (base + (t.smallAt - t.born) * 18)
+				t.smallFrom = from
+				local to = base + fs * (t.crit and 1.05 or 0.85) + (t.rslot - 1) * fs * 0.62
+				if k < 1 then
+					y = from + (to - from) * e
+				else -- in the stack: glides up a row when a newer hit pushes it
+					y = (t.ry or to) + (to - (t.ry or to)) * math.min(1, (now - (t.last or now)) * 16)
+				end
+				t.ry = y
+				scale = 1 - (1 - RO_SMALL) * e
+			end
+			if t.crit then
+				local s = t.size or 30
+				local open = math.min(1, age / 0.07)
+				local b = s * 2.6 * (0.55 + 0.45 * open)
+				t.burst:SetSize(b, b)
+				-- the star is there while the number is big
+				t.burst:SetAlpha(t.smallAt and math.max(0, 1 - (now - t.smallAt) / (RO_SHRINK * 0.7)) or 1)
+				if t.streaks then
+					local q = math.min(1, age / RO_STREAK)
+					local out = 1 - (1 - q) * (1 - q) -- fast, then easing off
+					local len = s * 2.8
+					for _, st in ipairs(t.streaks) do
+						local r = s * (1.0 + 3.2 * out) * st.reach
+						st:ClearAllPoints()
+						st:SetSize(len, len)
+						st:SetPoint("CENTER", t.text, "CENTER", math.floor(r * math.cos(st.angle) + 0.5),
+							math.floor(r * math.sin(st.angle) + 0.5))
+						st:SetAlpha(q >= 1 and 0 or (age < 0.04 and age / 0.04 or 1 - q * q))
+					end
+				end
+			end
+			-- the end: shrinks away, only the last moment fades
+			local left = t.dur - age
+			if left < RO_END then scale = scale * math.max(0.05, left / RO_END) end
+			alpha = left < 0.05 and math.max(0, left / 0.05) or 1
 		end
 	else -- burst
 		x = (c.align == "center" and 0 or baseX) + t.jx
