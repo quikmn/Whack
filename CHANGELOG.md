@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.7.1 (2026-12-07)
 - Ragnarok crits: the red star is raised like a badge, the streaks of light glow gold and violet and are quicker, and at the end the number and its star drop and shrink away together instead of fading.
 
 ## v0.7.0 (2026-12-07)
