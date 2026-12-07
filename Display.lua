@@ -120,7 +120,7 @@ local function Release(a, i)
 	local t = table.remove(a.active, i)
 	t.mergeKey, t.entry, t.pulse, t.blink, t.anchor, t.rise = nil, nil, nil, nil, nil, nil
 	if t.burst then t.burst:Hide() end
-	if t.fat then for _, f in ipairs(t.fat) do f:Hide() end end
+	if t.streaks then for _, s in ipairs(t.streaks) do s:Hide() end end
 	if t.glow then t.glow:Hide() end
 	t:Hide()
 	t:ClearAllPoints()
@@ -142,22 +142,29 @@ local function Acquire(a)
 		t.text:SetWordWrap(false)
 		t.icon = t:CreateTexture(nil, "OVERLAY")
 		t.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-		-- Ragnarok style: the starburst behind a critical hit (our own texture, Media\crit-burst.png)
+		-- Ragnarok style: the red star behind a critical hit (our own texture, Media\ro-star.png)
 		t.burst = t:CreateTexture(nil, "ARTWORK")
-		t.burst:SetTexture("Interface\\AddOns\\Whack\\Media\\crit-burst.png")
+		t.burst:SetTexture("Interface\\AddOns\\Whack\\Media\\ro-star.png")
 		t.burst:SetPoint("CENTER", t.text, "CENTER")
 		t.burst:Hide()
-		-- and copies of the crit's number a hair to each side, under it, so its strokes are fatter
-		t.fat = {}
-		for i = 1, 4 do
-			local f = t:CreateFontString(nil, "OVERLAY", nil, -1)
-			f:SetWordWrap(false)
-			f:Hide()
-			t.fat[i] = f
-		end
 	end
 	t:Show()
 	return t
+end
+
+-- Ragnarok crit: the light streaks that fly out from behind the number (made the first time a crit needs them)
+local STREAKS = 8
+local function Streaks(t)
+	if t.streaks then return t.streaks end
+	t.streaks = {}
+	for i = 1, STREAKS do
+		local s = t:CreateTexture(nil, "ARTWORK", nil, 1)
+		s:SetTexture("Interface\\AddOns\\Whack\\Media\\ro-streak.png")
+		s:SetBlendMode("ADD")
+		s:Hide()
+		t.streaks[i] = s
+	end
+	return t.streaks
 end
 
 local function FormatAmount(amount, how)
@@ -245,33 +252,22 @@ function D:Spawn(key, spec)
 		t.glow:Show()
 	end
 
-	-- Ragnarok style: crits get the starburst; the text pops from your target's nameplate when the area is set to it
+	-- Ragnarok style: a crit is yellow on a red star, with streaks of light flying out; the text pops from your
+	-- target's nameplate when the area is set to it
 	local ro = c.style == "ro"
-	t.burst:SetShown(ro and spec.crit and true or false)
-	if ro and spec.crit then
-		t.burst:SetSize(size * 3.1, size * 3.1)
+	local roCrit = ro and spec.crit and true or false
+	t.burst:SetShown(roCrit)
+	if roCrit then
+		if key == "outgoing" then t.text:SetTextColor(1, 0.9, 0.1, 1) end
+		t.size = size
+		t.burst:SetSize(size * 2.6, size * 2.6)
 		t.burst:SetAlpha(1)
-	end
-	local fat = ro and spec.crit and (spec.amount ~= nil or spec.raw ~= nil or spec.text ~= nil)
-	local d = math.max(1, size * 0.035)
-	local OFF = { { d, 0 }, { -d, 0 }, { 0, d }, { 0, -d } }
-	for i, f in ipairs(t.fat) do
-		if fat then
-			if not f:SetFont(FontPath(c.font), size, c.outline or "") then f:SetFont(U.Font(), size, c.outline or "") end
-			f:SetTextColor(col[1], col[2], col[3], 1)
-			f:SetShadowOffset(0, 0)
-			if spec.amount ~= nil then
-				f:SetFormattedText(spec.fmt or "%s", FormatAmount(spec.amount, c.numberFormat))
-			elseif spec.raw ~= nil then
-				f:SetText(spec.raw)
-			else
-				f:SetText(spec.text or "")
-			end
-			f:ClearAllPoints()
-			f:SetPoint("CENTER", t.text, "CENTER", OFF[i][1], OFF[i][2])
-			f:Show()
-		else
-			f:Hide()
+		local base = math.random() * 360
+		for i, s in ipairs(Streaks(t)) do
+			s.angle = math.rad(base + (i - 1) * 360 / STREAKS + (math.random() - 0.5) * 24)
+			s.reach = 0.85 + math.random() * 0.4
+			if s.SetRotation then s:SetRotation(s.angle) end
+			s:Show()
 		end
 	end
 	if c.anchor == "target" and C_NamePlate and C_NamePlate.GetNamePlateForUnit then
@@ -382,14 +378,30 @@ function D:Place(a, c, t, now)
 		y = sign * (-half + t.lineH / 2 + t.slotY)
 		alpha = Fade(p, 0.75)
 	elseif c.style == "ro" then
-		-- Ragnarok: a hit jumps up and to one side, then falls; a crit pops big in place over its starburst and drifts
-		-- up; a heal rises straight up
+		-- Ragnarok: a hit jumps up and to one side, then falls; a crit stands still over its red star while the star
+		-- snaps open and the streaks fly out (only the textures move and grow: the number itself never scales or
+		-- slides, so it stays sharp); a heal rises straight up
 		x = 0
 		if t.crit then
-			x = t.jx * 0.15
-			y = 14 + age * 22
-			scale = 1 + 0.9 * (1 - math.min(1, age / 0.1))
-			if t.burst then t.burst:SetAlpha(math.max(0, 1 - math.max(0, age - 0.35) / 0.4)) end
+			y = 16
+			local s = t.size or 30
+			local open = math.min(1, age / 0.07)
+			local b = s * 2.6 * (0.55 + 0.45 * open)
+			t.burst:SetSize(b, b)
+			t.burst:SetAlpha(math.max(0, 1 - math.max(0, age - 0.45) / 0.35))
+			if t.streaks then
+				local q = math.min(1, age / 0.32)
+				local out = 1 - (1 - q) * (1 - q) -- fast, then easing off
+				local len = s * 2.4
+				for _, st in ipairs(t.streaks) do
+					local r = s * (0.9 + 2.6 * out) * st.reach
+					st:ClearAllPoints()
+					st:SetSize(len, len)
+					st:SetPoint("CENTER", t.text, "CENTER", math.floor(r * math.cos(st.angle) + 0.5),
+						math.floor(r * math.sin(st.angle) + 0.5))
+					st:SetAlpha(q >= 1 and 0 or (age < 0.05 and age / 0.05 or 1 - q * q))
+				end
+			end
 			alpha = Fade(p, 0.6)
 		elseif t.rise then
 			y = 10 + age * 55
@@ -429,6 +441,8 @@ function D:Place(a, c, t, now)
 		end
 	end
 	t:SetScale(scale)
+	-- whole pixels, so the letters don't shimmer as they move
+	x, y = math.floor(x + 0.5), math.floor(y + 0.5)
 	t:ClearAllPoints()
 	if t.anchor and t.anchor:IsShown() then
 		t:SetPoint("BOTTOM", t.anchor, "TOP", x / scale, (y + 12) / scale)

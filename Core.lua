@@ -23,6 +23,7 @@ ns.FONTS = {
 	{ value = "arialn",   text = "Arial Narrow (clean)",         path = "Fonts\\ARIALN.TTF" },
 	{ value = "skurri",   text = "Skurri (chunky)",              path = "Fonts\\SKURRI.TTF" },
 	{ value = "morpheus", text = "Morpheus (fantasy)",           path = "Fonts\\MORPHEUS.TTF" },
+	{ value = "ro",       text = "Ragnarok (round, chunky)",     path = "Interface\\AddOns\\Whack\\Media\\Fonts\\LilitaOne-Regular.ttf" },
 }
 
 local AREA = {
@@ -56,7 +57,7 @@ local function Area(over)
 end
 
 ns.DEFAULTS = {
-	version = 2,
+	version = 3,
 	locked = true,
 	hideBlizzardDamage = true, -- the game's own damage numbers over your target, while Whack's outgoing area is on
 	ragnarok = false,       -- Ragnarok style: no icons, popping numbers over the target, crit starburst (Options.lua sets it up)
@@ -121,6 +122,13 @@ boot:SetScript("OnEvent", function(self, event, name)
 		-- 0.6.5: crits bigger (1.5 -> 2), never changed by you
 		if o.critScale == 1.5 then o.critScale = 2.0 end
 	end
+	-- 0.7.0: Ragnarok style has its own round, chunky font; still on the game's default font, it switches
+	if ns.db.ragnarok and (ns.db.version or 1) < 3 then
+		for _, a in pairs({ ns.db.areas.outgoing, ns.db.areas.incoming }) do
+			if a.font == "friz" then a.font = "ro" end
+		end
+	end
+	ns.db.version = math.max(ns.db.version or 1, 3)
 	ns.Display:Init()
 	ns.Combat:Init()
 	ns.Procs:Init()

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- Ragnarok style looks like the real thing: round, chunky numbers, and crits in yellow on a red star with streaks of light flying out.
+- Crits stand still and sharp instead of wobbling.
+- The new font can also be picked for any area under Font.
+
 ## v0.6.5 (2026-12-04)
 - Ragnarok style: crits are bigger and fatter, on a bigger starburst. If you never changed the crit size, it grows by itself.
 

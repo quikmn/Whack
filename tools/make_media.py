@@ -80,8 +80,48 @@ def burst():
     img = img.filter(ImageFilter.GaussianBlur(1.2))
     img.save(os.path.join(ROOT, "Media", "crit-burst.png"))
 
+def ro_star():
+    """Ragnarok Online's crit star: a flat crimson star with broad, uneven spikes, a little see-through."""
+    S, k = 256, 4  # drawn 4x and scaled down for smooth edges
+    big = Image.new("RGBA", (S * k, S * k), (0, 0, 0, 0))
+    c = S * k / 2
+    r2 = np.random.default_rng(7)
+    spikes = 8
+    pts = []
+    for i in range(spikes * 2):
+        a = np.pi * i / spikes - np.pi / 2 + r2.uniform(-0.08, 0.08)
+        r = c * (r2.uniform(0.82, 0.98) if i % 2 == 0 else r2.uniform(0.52, 0.62))
+        pts.append((c + r * np.cos(a), c + r * np.sin(a)))
+    d = ImageDraw.Draw(big)
+    d.polygon(pts, fill=(120, 28, 22, 235))
+    inner = [(c + (x - c) * 0.95, c + (y - c) * 0.95) for x, y in pts]
+    d.polygon(inner, fill=(178, 48, 36, 225))
+    img = big.resize((S, S), Image.LANCZOS)
+    img.save(os.path.join(ROOT, "Media", "ro-star.png"))
+
+def ro_streak():
+    """One of the light streaks that fly out of a crit: a thin white line, warm and violet at the edges, brightest
+    towards its outer end. Horizontal through the middle of a square, so it can be turned to any angle."""
+    S = 256
+    y, x = np.mgrid[0:S, 0:S].astype(float)
+    x0, x1 = 44, 212
+    u = np.clip((x - x0) / (x1 - x0), 0, 1)
+    along = np.where((x >= x0) & (x <= x1), np.sin(np.pi * u) ** 0.6 * (0.35 + 0.65 * u), 0)
+    dy = np.abs(y - S / 2 + 0.5)
+    core = np.exp(-(dy / 2.6) ** 2)
+    warm = np.exp(-(dy / 6.0) ** 2)
+    edge = np.exp(-(dy / 11.0) ** 2)
+    r = np.clip(core * 255 + warm * 255 * 0.9 + edge * 150, 0, 255)
+    g = np.clip(core * 255 + warm * 215 * 0.9 + edge * 120, 0, 255)
+    b = np.clip(core * 255 + warm * 120 * 0.9 + edge * 210, 0, 255)
+    a = np.clip((core * 1.0 + warm * 0.8 + edge * 0.45) * along, 0, 1) * 255
+    img = Image.fromarray(np.dstack([r, g, b, a]).astype(np.uint8), "RGBA")
+    img.save(os.path.join(ROOT, "Media", "ro-streak.png"))
+
 if __name__ == "__main__":
     variants(hit, "hit")
     variants(crit, "crit")
     burst()
+    ro_star()
+    ro_streak()
     print("done")

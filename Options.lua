@@ -10,7 +10,7 @@ local STYLES = {
 	{ value = "arc",     text = "Arc - fountain out to the sides" },
 	{ value = "cascade", text = "Cascade - new line pushes the others" },
 	{ value = "burst",   text = "Burst - pop up in place" },
-	{ value = "ro",      text = "Ragnarok - jump up and fall, crits pop on a starburst" },
+	{ value = "ro",      text = "Ragnarok - jump up and fall, crits on a red star with streaks of light" },
 }
 local ANCHORS = { { value = "area", text = "Where I put it (drag it)" }, { value = "target", text = "Over my target" } }
 local DIRECTIONS = { { value = "up", text = "Upwards" }, { value = "down", text = "Downwards" } }
@@ -69,9 +69,9 @@ app:Setting({
 local RO_FIELDS = { "style", "anchor", "showIcon", "font", "fontSize", "critScale", "outline", "shadow", "critBang",
 	"duration", "colorSchool", "x", "y" }
 local RO = {
-	outgoing = { style = "ro", anchor = "target", showIcon = false, font = "friz", fontSize = 34, critScale = 2.0,
+	outgoing = { style = "ro", anchor = "target", showIcon = false, font = "ro", fontSize = 34, critScale = 2.0,
 		outline = "THICKOUTLINE", shadow = true, critBang = false, duration = 1.1, colorSchool = false },
-	incoming = { style = "ro", anchor = "area", showIcon = false, font = "friz", fontSize = 28, critScale = 1.4,
+	incoming = { style = "ro", anchor = "area", showIcon = false, font = "ro", fontSize = 28, critScale = 1.4,
 		outline = "THICKOUTLINE", shadow = true, duration = 1.1, x = 0, y = 40 },
 }
 function ns.SetRagnarok(on)
