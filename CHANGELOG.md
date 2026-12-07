@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.7.3 (2026-12-07)
 - Ragnarok style moves like in the game: every hit lands big on your target and holds a moment, then shrinks into a small stack above it as the next one lands. No more jumping and falling. Crits keep their red star (now turned a little differently each time) and have more streaks of light.
 
 ## v0.7.2 (2026-12-07)
