@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Ragnarok crits: the red star is raised like a badge, the streaks of light glow gold and violet and are quicker, and at the end the number and its star drop and shrink away together instead of fading.
+
 ## v0.7.0 (2026-12-07)
 - Ragnarok style looks like the real thing: round, chunky numbers, and crits in yellow on a red star with streaks of light flying out.
 - Crits stand still and sharp instead of wobbling.

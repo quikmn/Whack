@@ -154,6 +154,7 @@ end
 
 -- Ragnarok crit: the light streaks that fly out from behind the number (made the first time a crit needs them)
 local STREAKS = 8
+local CRIT_END = 0.28 -- a Ragnarok crit's last moments: it drops and shrinks away
 local function Streaks(t)
 	if t.streaks then return t.streaks end
 	t.streaks = {}
@@ -388,9 +389,17 @@ function D:Place(a, c, t, now)
 			local open = math.min(1, age / 0.07)
 			local b = s * 2.6 * (0.55 + 0.45 * open)
 			t.burst:SetSize(b, b)
-			t.burst:SetAlpha(math.max(0, 1 - math.max(0, age - 0.45) / 0.35))
+			t.burst:SetAlpha(1)
+			-- the end: number and star go together, dropping and shrinking away (scaling the text frame takes the
+			-- star with it); only the last moment fades
+			local left = t.dur - age
+			if left < CRIT_END then
+				local e = 1 - left / CRIT_END
+				scale = math.max(0.05, 1 - e * e)
+				y = y - 34 * e * e
+			end
 			if t.streaks then
-				local q = math.min(1, age / 0.32)
+				local q = math.min(1, age / 0.22)
 				local out = 1 - (1 - q) * (1 - q) -- fast, then easing off
 				local len = s * 2.4
 				for _, st in ipairs(t.streaks) do
@@ -402,7 +411,7 @@ function D:Place(a, c, t, now)
 					st:SetAlpha(q >= 1 and 0 or (age < 0.05 and age / 0.05 or 1 - q * q))
 				end
 			end
-			alpha = Fade(p, 0.6)
+			alpha = left < 0.06 and math.max(0, left / 0.06) or 1
 		elseif t.rise then
 			y = 10 + age * 55
 			alpha = Fade(p, 0.55)

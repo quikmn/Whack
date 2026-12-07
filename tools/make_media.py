@@ -81,9 +81,9 @@ def burst():
     img.save(os.path.join(ROOT, "Media", "crit-burst.png"))
 
 def ro_star():
-    """Ragnarok Online's crit star: a flat crimson star with broad, uneven spikes, a little see-through."""
+    """Ragnarok Online's crit star: crimson, broad uneven spikes, raised like a badge (lit from the top left, a dark
+    rim), a little see-through."""
     S, k = 256, 4  # drawn 4x and scaled down for smooth edges
-    big = Image.new("RGBA", (S * k, S * k), (0, 0, 0, 0))
     c = S * k / 2
     r2 = np.random.default_rng(7)
     spikes = 8
@@ -92,30 +92,52 @@ def ro_star():
         a = np.pi * i / spikes - np.pi / 2 + r2.uniform(-0.08, 0.08)
         r = c * (r2.uniform(0.82, 0.98) if i % 2 == 0 else r2.uniform(0.52, 0.62))
         pts.append((c + r * np.cos(a), c + r * np.sin(a)))
-    d = ImageDraw.Draw(big)
-    d.polygon(pts, fill=(120, 28, 22, 235))
-    inner = [(c + (x - c) * 0.95, c + (y - c) * 0.95) for x, y in pts]
-    d.polygon(inner, fill=(178, 48, 36, 225))
-    img = big.resize((S, S), Image.LANCZOS)
+    mask = Image.new("L", (S * k, S * k), 0)
+    ImageDraw.Draw(mask).polygon(pts, fill=255)
+    mask = mask.resize((S, S), Image.LANCZOS)
+    m = np.asarray(mask, float) / 255
+    # height: rises from the edge inwards, then flat on top (a bevel)
+    h = np.asarray(mask.filter(ImageFilter.GaussianBlur(7)), float) / 255
+    gy, gx = np.gradient(h)
+    light = np.array([-1.0, -1.0]) / np.sqrt(2)  # from the top left
+    shade = (gx * light[0] + gy * light[1]) * 28     # + lit, - in shadow
+    shade = np.clip(shade, -1, 1)
+    base = np.array([176, 46, 34], float)
+    hi = np.array([235, 110, 80], float)
+    lo = np.array([90, 18, 14], float)
+    col = np.where(shade[..., None] > 0, base + (hi - base) * shade[..., None], base + (base - lo) * shade[..., None])
+    # dark rim right at the edge
+    edge = np.clip((m - np.asarray(mask.filter(ImageFilter.MinFilter(5)), float) / 255), 0, 1)
+    col = col * (1 - edge[..., None] * 0.6)
+    a = m * 232
+    img = Image.fromarray(np.dstack([np.clip(col, 0, 255), a]).astype(np.uint8), "RGBA")
     img.save(os.path.join(ROOT, "Media", "ro-star.png"))
 
 def ro_streak():
-    """One of the light streaks that fly out of a crit: a thin white line, warm and violet at the edges, brightest
-    towards its outer end. Horizontal through the middle of a square, so it can be turned to any angle."""
+    """One of the light streaks that fly out of a crit: a spindle of light, white hot in the middle, gold around it
+    and a violet haze at the edge, with a bright head at its outer end. Horizontal through the middle of a square, so
+    it can be turned to any angle."""
     S = 256
     y, x = np.mgrid[0:S, 0:S].astype(float)
     x0, x1 = 44, 212
     u = np.clip((x - x0) / (x1 - x0), 0, 1)
-    along = np.where((x >= x0) & (x <= x1), np.sin(np.pi * u) ** 0.6 * (0.35 + 0.65 * u), 0)
+    inside = (x >= x0) & (x <= x1)
+    width = np.where(inside, np.sin(np.pi * u) ** 0.7 * (0.55 + 0.45 * u), 0)   # fattest towards the head
+    bright = np.where(inside, np.sin(np.pi * u) ** 0.5 * (0.4 + 0.6 * u ** 1.5), 0)
     dy = np.abs(y - S / 2 + 0.5)
-    core = np.exp(-(dy / 2.6) ** 2)
-    warm = np.exp(-(dy / 6.0) ** 2)
-    edge = np.exp(-(dy / 11.0) ** 2)
-    r = np.clip(core * 255 + warm * 255 * 0.9 + edge * 150, 0, 255)
-    g = np.clip(core * 255 + warm * 215 * 0.9 + edge * 120, 0, 255)
-    b = np.clip(core * 255 + warm * 120 * 0.9 + edge * 210, 0, 255)
-    a = np.clip((core * 1.0 + warm * 0.8 + edge * 0.45) * along, 0, 1) * 255
-    img = Image.fromarray(np.dstack([r, g, b, a]).astype(np.uint8), "RGBA")
+    w = np.maximum(width, 1e-3)
+    core = np.exp(-(dy / (2.6 * w)) ** 2)
+    gold = np.exp(-(dy / (6.5 * w)) ** 2)
+    haze = np.exp(-(dy / (12.0 * w)) ** 2)
+    head = np.exp(-(((x - (x0 + 0.86 * (x1 - x0))) / 14) ** 2 + (dy / 6) ** 2)) * 0.9
+    # colour by which layer is strongest at each pixel: white core, gold glow, violet haze
+    wc, wg, wh = core + head, gold * (1 - core) * 1.2, haze * (1 - gold) * 1.4
+    tot = np.maximum(wc + wg + wh, 1e-6)
+    r = (wc * 255 + wg * 255 + wh * 170) / tot
+    g = (wc * 255 + wg * 196 + wh * 110) / tot
+    b = (wc * 250 + wg * 70 + wh * 240) / tot
+    a = np.clip((core + gold * 0.9 + haze * 0.6) * bright + head, 0, 1) * 255
+    img = Image.fromarray(np.dstack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255), a]).astype(np.uint8), "RGBA")
     img.save(os.path.join(ROOT, "Media", "ro-streak.png"))
 
 if __name__ == "__main__":
