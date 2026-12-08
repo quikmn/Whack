@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- The settings window has a slim title bar like all our addons: drag it to move the window; close sits on the right.
+
 ## v0.8.0 (2026-12-08)
 - Has its own page in the EverlookDB window (/edb): which areas are on, every settings page, Move areas and a Test button in one click.
 
