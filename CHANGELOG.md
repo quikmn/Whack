@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.5 (2026-12-08)
 - The Done box while moving the text areas looks the same as in every EverlookDB addon, and it is there right after login if you left the areas unlocked.
 
 ## v0.8.4 (2026-12-08)
