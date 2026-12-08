@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- A picture at the top of the window and of its page in the EverlookDB window (/edb): a strike landing under a red moon.
+
 ## v0.8.1 (2026-12-08)
 - The settings window has a slim title bar like all our addons: drag it to move the window; close sits on the right.
 

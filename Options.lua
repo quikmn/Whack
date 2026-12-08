@@ -26,6 +26,7 @@ local MODES = {
 local app = UI:NewApp({
 	name = "Whack",
 	addon = ADDON,
+	banner = "Interface\\AddOns\\" .. ADDON .. "\\Media\\WhackBanner", -- the night picture on top of the first page and on its /edb page
 	slash = "/whack",
 	tagline = "Scrolling combat text: your hits and the hits you take.",
 	aiAbout = "Whack is scrolling combat text. It has three areas on screen, each with its own settings: outgoing (the hits "
