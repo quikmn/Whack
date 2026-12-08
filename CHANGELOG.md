@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.3 (2026-12-08)
 - "Move areas" on the /edb page is now a link at the top, so opening the page never unlocks the text areas by itself.
 
 ## v0.8.2 (2026-12-08)
