@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.2 (2026-12-08)
 - A picture at the top of the window and of its page in the EverlookDB window (/edb): a strike landing under a red moon.
 
 ## v0.8.1 (2026-12-08)
