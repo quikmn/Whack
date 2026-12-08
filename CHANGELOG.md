@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.0 (2026-12-08)
 - Has its own page in the EverlookDB window (/edb): which areas are on, every settings page, Move areas and a Test button in one click.
 
 ## v0.7.3 (2026-12-07)
