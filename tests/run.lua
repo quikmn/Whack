@@ -1275,6 +1275,36 @@ step("outgoing colours as the game: swings white, spells and Thorns yellow, scho
 	for _ = 1, 30 do frame() end
 end)
 
+step("EverlookDB home page: registered with the settings pages, Move areas and Test", function()
+	local UI = LibStub("EverlookUI-1")
+	local page = UI.homePages and UI.homePages[ADDON]
+	check(page, "no home page registered for " .. ADDON)
+	local labels = {}
+	for _, r in ipairs(page.rows) do labels[#labels + 1] = r.label end
+	eq(table.concat(labels, ","), "Outgoing,Incoming,Notifications,Weapon procs,General,Move areas", "rows")
+	eq(page.primary.label, "Test", "gold button")
+	check(type(page.status()) == "string" and page.status():find("Outgoing", 1, true), "status: " .. tostring(page.status()))
+	local app = ns.app
+	app:Close()
+	page.rows[4].onClick()
+	check(app:IsShown() and app.current == "procs", "Weapon procs row should open the procs page, got " .. tostring(app.current))
+	page.rows[2].onClick()
+	eq(app.current, "incoming", "Incoming row page")
+	app:Close()
+	local wasLocked = ns.db.locked
+	page.rows[6].onClick()
+	eq(ns.db.locked, not wasLocked, "Move areas toggles the lock")
+	eq(page.rows[6].value(), "Unlocked", "Move areas value while unlocked")
+	page.rows[6].onClick()
+	eq(ns.db.locked, wasLocked, "Move areas locks again")
+	local test, called = ns.Combat.Test, false
+	ns.Combat.Test = function() called = true end
+	page.primary.onClick()
+	ns.Combat.Test = test
+	check(called, "Test should run the combat test")
+	clear()
+end)
+
 step("no Lua errors reported", function()
 	check(#MOCK.errors == 0, table.concat(MOCK.errors, "\n"))
 end)

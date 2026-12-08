@@ -553,3 +553,40 @@ end)
 function O:ShowPage(id) app:Open(id) end
 function O:Refresh() app:Refresh() end
 function O:Toggle() app:Toggle() end
+
+------------------------------------------------------------------------
+-- Whack's page in the EverlookDB window (/edb): what's on, the settings pages in one click, Test and Move areas
+------------------------------------------------------------------------
+local function AreasOn()
+	local a, on = ns.db and ns.db.areas, {}
+	if not a then return nil end
+	if a.outgoing and a.outgoing.enabled then on[#on + 1] = "Outgoing" end
+	if a.incoming and a.incoming.enabled then on[#on + 1] = "Incoming" end
+	if a.notify and a.notify.enabled then on[#on + 1] = "Notifications" end
+	return on
+end
+function O.HomePage()
+	return {
+		addon = ADDON,
+		status = function()
+			local on = AreasOn()
+			if not on then return nil end
+			if #on == 0 then return "All areas off" end
+			return "On: " .. table.concat(on, ", ") .. ((ns.db.ragnarok and " (Ragnarok style)") or "")
+		end,
+		rows = {
+			{ label = "Outgoing", icon = "sword", desc = "Your hits on your target.", onClick = function() app:Open("outgoing") end },
+			{ label = "Incoming", icon = "shield", desc = "The hits you take and the heals you get.", onClick = function() app:Open("incoming") end },
+			{ label = "Notifications", icon = "bell", desc = "Loot, money, skill-ups, reputation and XP as floating text.", onClick = function() app:Open("notify") end },
+			{ label = "Weapon procs", icon = "sparkle", desc = "A short boom when your weapon enchant goes off.", onClick = function() app:Open("procs") end },
+			{ label = "General", icon = "gear", desc = "Whose hits to show and the game's own numbers.", onClick = function() app:Open("general") end },
+			{ label = "Move areas", icon = "cursor", desc = "Show the text areas so you can drag them; click again to lock them.",
+				value = function() return ns.db and not ns.db.locked and "Unlocked" or nil end,
+				onClick = function() ns.Display:SetLocked(not ns.db.locked) end },
+		},
+		primary = { label = "Test", onClick = function() ns.Combat:Test() end },
+		open = function() app:Open() end,
+		settings = function() app:Open("general") end,
+	}
+end
+if UI.RegisterHomePage then UI.RegisterHomePage(O.HomePage()) end
