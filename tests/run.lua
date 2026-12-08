@@ -313,6 +313,47 @@ step("unlock, drag, lock", function()
 	check(not a.mover:IsShown(), "mover shown while locked")
 end)
 
+step("moving the areas: a Done control on screen, Escape locks, a held area is let go", function()
+	local D = ns.Display
+	D:SetLocked(false)
+	local p = D.panel
+	check(p and p:IsShown(), "no control on screen while the areas are unlocked")
+	eq(p.done:GetText(), "Done", "the way out")
+	check(p.hint:GetText():find("Escape", 1, true), "the hint names Escape")
+	-- Done locks and takes the control away
+	p.done.__scripts.OnClick(p.done, "LeftButton")
+	check(ns.db.locked, "Done didn't lock")
+	check(not p:IsShown(), "the control stayed after Done")
+	check(not D:GetArea("outgoing").mover:IsShown(), "mover shown after Done")
+	-- Escape does the same
+	D:SetLocked(false)
+	check(p:IsShown(), "control not back on the next unlock")
+	p.__scripts.OnKeyDown(p, "ESCAPE")
+	check(ns.db.locked, "Escape didn't lock")
+	check(not p:IsShown(), "the control stayed after Escape")
+	-- locked from elsewhere (the window's button, /whack lock): the control goes too
+	D:SetLocked(false)
+	SlashCmdList.WHACK("lock")
+	check(ns.db.locked and not p:IsShown(), "/whack lock left the control up")
+	-- locked while an area is held by the mouse: it is let go and sits where it was
+	D:SetLocked(false)
+	local a = D:GetArea("incoming")
+	local x, y = ns.db.areas.incoming.x, ns.db.areas.incoming.y
+	a.mover.__scripts.OnDragStart(a.mover)
+	check(a.__moving, "the area doesn't follow the mouse")
+	p.__scripts.OnKeyDown(p, "ESCAPE")
+	check(not a.__moving, "the area still follows the mouse after locking")
+	eq(ns.db.areas.incoming.x, x, "x kept"); eq(ns.db.areas.incoming.y, y, "y kept")
+	local splash = _G.WhackProcSplash
+	if splash then
+		D:SetLocked(false)
+		splash.mover.__scripts.OnDragStart(splash.mover)
+		D:SetLocked(true)
+		check(not splash.__moving, "the proc boom still follows the mouse after locking")
+	end
+	check(ns.db.locked and not p:IsShown(), "ends locked")
+end)
+
 step("options window: every page builds and refreshes", function()
 	SlashCmdList.WHACK("")
 	for _, id in ipairs({ "outgoing", "incoming", "general", "outgoing" }) do ns.Options:ShowPage(id) end

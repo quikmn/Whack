@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Moving the text areas now shows a small "Done" box at the top of the screen, so there is always a way out, even with the settings window closed. Escape locks the areas too.
+- Locking while you still hold an area with the mouse lets go of it and leaves it where it was.
+
 ## v0.8.3 (2026-12-08)
 - "Move areas" on the /edb page is now a link at the top, so opening the page never unlocks the text areas by itself.
 

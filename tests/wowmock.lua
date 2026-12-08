@@ -152,6 +152,8 @@ function impl:GetHeight() return self.__h end
 function impl:GetSize() return self.__w, self.__h end
 function impl:GetStringHeight() return 12 end
 function impl:GetStringWidth() return 40 end
+function impl:StartMoving() self.__moving = true end
+function impl:StopMovingOrSizing() self.__moving = false end
 function impl:SetScript(k, fn) self.__scripts[k] = fn end
 function impl:GetScript(k) return self.__scripts[k] end
 function impl:HookScript(k, fn)

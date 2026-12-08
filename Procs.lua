@@ -306,6 +306,7 @@ end
 function P:Layout()
 	if not splash then MakeSplash() end
 	local c = ns.db.procs
+	if ns.db.locked then splash:StopMovingOrSizing() end -- locked while it was held: let go, back where it was
 	splash:ClearAllPoints()
 	splash:SetPoint("CENTER", UIParent, "CENTER", c.x, c.y)
 	local size = c.size

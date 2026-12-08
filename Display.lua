@@ -101,11 +101,61 @@ function D:LayoutAll()
 	for key in pairs(ns.db.areas) do self:Layout(key) end
 end
 
+-- The way out of moving the areas, on screen while they are unlocked (the settings window may be closed): a small
+-- control at the top of the screen with Done; Escape ends it too. Drag it out of the way like any window of ours.
+local panel
+local function MakePanel()
+	if panel then return panel end
+	local UI = ns.UI
+	panel = CreateFrame("Frame", "WhackMovePanel", UIParent)
+	panel.eluiTheme = T
+	panel:SetSize(230, 56)
+	panel:SetPoint("TOP", UIParent, "TOP", 0, -40)
+	panel:SetFrameStrata("FULLSCREEN_DIALOG")
+	panel:SetClampedToScreen(true)
+	panel:EnableMouse(true)
+	panel:SetMovable(true)
+	panel:RegisterForDrag("LeftButton")
+	panel:SetScript("OnDragStart", panel.StartMoving)
+	panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
+	U.Solid(panel, "BACKGROUND", T.bg[1], T.bg[2], T.bg[3], 0.96):SetAllPoints()
+	local top = U.Solid(panel, "ARTWORK", T.accent[1], T.accent[2], T.accent[3], 1)
+	top:SetHeight(2); top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT")
+	U.Border(panel, 1, T.border[1], T.border[2], T.border[3], 1)
+	panel.title = UI.Text(panel, T.fontSmall, T.text)
+	panel.title:SetPoint("TOPLEFT", 10, -10)
+	panel.title:SetText("Whack: drag the boxes")
+	panel.hint = UI.Text(panel, T.fontSmall - 1, T.muted)
+	panel.hint:SetPoint("BOTTOMLEFT", 10, 10)
+	panel.hint:SetText("Done or Escape locks them")
+	-- the one gold button
+	panel.done = UI.Button(panel, "Done", function() D:SetLocked(true) end, 60, "accent")
+	panel.done:SetHeight(24)
+	panel.done:SetPoint("RIGHT", -8, 0)
+	panel:Hide()
+	-- Escape hides the control, and that locks the areas
+	panel:SetScript("OnHide", function() if ns.db and not ns.db.locked then D:SetLocked(true) end end)
+	UI.CloseOnEscape(panel)
+	D.panel = panel
+	return panel
+end
+
 function D:SetLocked(locked)
-	ns.db.locked = locked and true or false
+	locked = locked and true or false
+	local was = ns.db.locked
+	ns.db.locked = locked
+	-- an area still held by the mouse is let go: it goes back where it was before that drag
+	if locked then
+		for _, a in pairs(areas) do a:StopMovingOrSizing() end
+	end
 	self:LayoutAll()
 	if ns.Procs then ns.Procs:Layout() end
-	if not locked then ns:Print("Areas unlocked: drag them, then /whack lock (or the Lock button).") end
+	if locked then
+		if panel and panel:IsShown() then panel:Hide() end
+	else
+		MakePanel():Show()
+		if was then ns:Print("Areas unlocked: drag them, then press Done (or Escape, or /whack lock).") end
+	end
 	if ns.Options.Refresh then ns.Options:Refresh() end
 end
 
