@@ -313,13 +313,24 @@ step("unlock, drag, lock", function()
 	check(not a.mover:IsShown(), "mover shown while locked")
 end)
 
+step("areas left unlocked at login: the Done control is on screen from the start", function()
+	local D = ns.Display
+	D:SetLocked(true)
+	ns.db.locked = false
+	D:Init()
+	check(D.panel and D.panel:IsShown(), "unlocked at login with no way out on screen")
+	D:SetLocked(true)
+	check(not D.panel:IsShown(), "the control stayed after locking")
+end)
+
 step("moving the areas: a Done control on screen, Escape locks, a held area is let go", function()
 	local D = ns.Display
 	D:SetLocked(false)
 	local p = D.panel
 	check(p and p:IsShown(), "no control on screen while the areas are unlocked")
 	eq(p.done:GetText(), "Done", "the way out")
-	check(p.hint:GetText():find("Escape", 1, true), "the hint names Escape")
+	check(p.hint:GetText():find("Esc", 1, true), "the hint names Escape")
+	eq(p, WhackMovePanel, "the panel keeps its name")
 	-- Done locks and takes the control away
 	p.done.__scripts.OnClick(p.done, "LeftButton")
 	check(ns.db.locked, "Done didn't lock")

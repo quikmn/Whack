@@ -106,36 +106,16 @@ end
 local panel
 local function MakePanel()
 	if panel then return panel end
-	local UI = ns.UI
-	panel = CreateFrame("Frame", "WhackMovePanel", UIParent)
-	panel.eluiTheme = T
-	panel:SetSize(230, 56)
-	panel:SetPoint("TOP", UIParent, "TOP", 0, -40)
-	panel:SetFrameStrata("FULLSCREEN_DIALOG")
-	panel:SetClampedToScreen(true)
-	panel:EnableMouse(true)
-	panel:SetMovable(true)
-	panel:RegisterForDrag("LeftButton")
-	panel:SetScript("OnDragStart", panel.StartMoving)
-	panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
-	U.Solid(panel, "BACKGROUND", T.bg[1], T.bg[2], T.bg[3], 0.96):SetAllPoints()
-	local top = U.Solid(panel, "ARTWORK", T.accent[1], T.accent[2], T.accent[3], 1)
-	top:SetHeight(2); top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT")
-	U.Border(panel, 1, T.border[1], T.border[2], T.border[3], 1)
-	panel.title = UI.Text(panel, T.fontSmall, T.text)
-	panel.title:SetPoint("TOPLEFT", 10, -10)
-	panel.title:SetText("Whack: drag the boxes")
-	panel.hint = UI.Text(panel, T.fontSmall - 1, T.muted)
-	panel.hint:SetPoint("BOTTOMLEFT", 10, 10)
-	panel.hint:SetText("Done or Escape locks them")
-	-- the one gold button
-	panel.done = UI.Button(panel, "Done", function() D:SetLocked(true) end, 60, "accent")
-	panel.done:SetHeight(24)
-	panel.done:SetPoint("RIGHT", -8, 0)
-	panel:Hide()
-	-- Escape hides the control, and that locks the areas
-	panel:SetScript("OnHide", function() if ns.db and not ns.db.locked then D:SetLocked(true) end end)
-	UI.CloseOnEscape(panel)
+	-- the family's mode panel (EverlookUI): text, one Done button, an Escape hint; it moves by dragging
+	panel = ns.UI.ModePanel({
+		name = "WhackMovePanel", theme = T, width = 230,
+		text = "Whack: drag the boxes",
+		button = "Done", hint = "Esc: lock",
+		point = { "TOP", UIParent, "TOP", 0, -40 },
+		-- Done and Escape both lock the areas (locking from anywhere else just closes the panel)
+		onEnd = function() if ns.db and not ns.db.locked then D:SetLocked(true) end end,
+	})
+	panel.done = panel.button
 	D.panel = panel
 	return panel
 end
@@ -151,9 +131,9 @@ function D:SetLocked(locked)
 	self:LayoutAll()
 	if ns.Procs then ns.Procs:Layout() end
 	if locked then
-		if panel and panel:IsShown() then panel:Hide() end
+		if panel and panel:IsShown() then panel:Close() end
 	else
-		MakePanel():Show()
+		MakePanel():Open()
 		if was then ns:Print("Areas unlocked: drag them, then press Done (or Escape, or /whack lock).") end
 	end
 	if ns.Options.Refresh then ns.Options:Refresh() end
@@ -161,6 +141,8 @@ end
 
 function D:Init()
 	self:LayoutAll()
+	-- left unlocked last time: the way out is on screen from the start
+	if ns.db and ns.db.locked == false then MakePanel():Open() end
 end
 
 ------------------------------------------------------------------------
