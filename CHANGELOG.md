@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- "Move areas" on the /edb page is now a link at the top, so opening the page never unlocks the text areas by itself.
+
 ## v0.8.2 (2026-12-08)
 - A picture at the top of the window and of its page in the EverlookDB window (/edb): a strike landing under a red moon.
 

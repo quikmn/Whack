@@ -581,7 +581,7 @@ function O.HomePage()
 			{ label = "Notifications", icon = "bell", desc = "Loot, money, skill-ups, reputation and XP as floating text.", onClick = function() app:Open("notify") end },
 			{ label = "Weapon procs", icon = "sparkle", desc = "A short boom when your weapon enchant goes off.", onClick = function() app:Open("procs") end },
 			{ label = "General", icon = "gear", desc = "Whose hits to show and the game's own numbers.", onClick = function() app:Open("general") end },
-			{ label = "Move areas", icon = "cursor", desc = "Show the text areas so you can drag them; click again to lock them.",
+			{ label = "Move areas", icon = "cursor", action = true, desc = "Show the text areas so you can drag them; click again to lock them.",
 				value = function() return ns.db and not ns.db.locked and "Unlocked" or nil end,
 				onClick = function() ns.Display:SetLocked(not ns.db.locked) end },
 		},
