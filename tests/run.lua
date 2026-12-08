@@ -556,6 +556,7 @@ step("the window updates when a setting changes from chat; the position is saved
 		if w.__kind == "EditBox" and w.__text == "31" then found = true end
 	end
 	check(found, "the slider box doesn't show the new size")
+	WhackOptionsWindow:GetScript("OnDragStart")(WhackOptionsWindow)
 	WhackOptionsWindow:GetScript("OnDragStop")(WhackOptionsWindow)
 	check(type(ns.db.window) == "table", "window position not saved")
 	WhackOptionsWindow:Hide()

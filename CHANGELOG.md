@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- The settings window no longer jumps when you drag or resize it: it follows your mouse and stays where you put it.
+
 ## v0.8.5 (2026-12-08)
 - The Done box while moving the text areas looks the same as in every EverlookDB addon, and it is there right after login if you left the areas unlocked.
 

@@ -410,6 +410,7 @@ securecallfunction = function(fn, ...) return fn(...) end
 debugstack = function() return "" end
 geterrorhandler = function() return function(e) table.insert(MOCK.errors, e) end end
 GetTime = function() return MOCK.time end
+GetCursorPosition = function() return 400, 300 end
 GetLocale = function() return "enUS" end
 GetRealmName = function() return "Mock Realm" end
 GetCVar = function() return "0" end
